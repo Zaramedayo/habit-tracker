@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>習慣トラッカー</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f7d6d">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--tx:#1f2328;--sub:#6b7280;--bd:#e5e2da;--ac:#2f7d6d;--actx:#fff;--sel:#e3f1ed;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171a;--card:#1f2226;--tx:#eceef0;--sub:#9aa1a9;--bd:#33373d;--ac:#4fb39f;--actx:#0b1512;--sel:#23403a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#15171a;--card:#1f2226;--tx:#eceef0;--sub:#9aa1a9;--bd:#33373d;--ac:#4fb39f;--actx:#0b1512;--sel:#23403a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 -apple-system,"Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 14px}
+h2{font-size:14px;margin:0 0 10px;color:var(--sub);font-weight:600}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px 10px;min-width:0}
+input[type=text]{flex:1 1 160px}
+input[type=number]{width:90px}
+button{cursor:pointer}
+button.p{background:var(--ac);color:var(--actx);border-color:var(--ac);font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:999px;padding:4px 6px 4px 10px;background:var(--bg)}
+.chip button{border:0;background:none;padding:0 4px;color:var(--sub)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.hint{color:var(--sub);font-size:13px}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button.on{background:var(--ac);color:var(--actx);border-color:var(--ac)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:12px;color:var(--sub)}
+.cell{min-height:58px;border:1px solid var(--bd);border-radius:8px;padding:3px 4px;background:var(--bg);text-align:left;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.cell.today{border-color:var(--ac)}
+.cell.sel{background:var(--sel);border-color:var(--ac)}
+.cell.empty{visibility:hidden}
+.cell b{font-size:12px;font-weight:600}
+.cell .m{font-size:11px;color:var(--sub)}
+.dots{display:flex;gap:2px;flex-wrap:wrap}
+.dots .dot{width:7px;height:7px}
+.item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
+.item:first-child{border-top:0}
+.item .n{flex:1}
+.item .t{font-weight:600}
+.item button{padding:2px 8px;color:var(--sub)}
+.date{font-weight:600;margin:12px 0 2px}
+.stat{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+input[type=color]{width:44px;height:38px;padding:2px;flex:none}
+.tabs.top button{flex:1}
+.arow{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--bd);flex-wrap:wrap}
+.arow:first-child{border-top:0}
+.arow input[type=text]{flex:1 1 140px}
+button.d.arm{background:#c2415d;color:#fff;border-color:#c2415d}
+</style>
+</head>
+<body>
+<main>
+<h1>🌱 習慣トラッカー</h1>
+<div class="tabs top">
+  <button id="navLog" class="on">記録</button>
+  <button id="navAct">アクティビティ管理</button>
+</div>
+
+<div id="screenAct" hidden>
+<section class="card">
+  <h2>アクティビティを追加</h2>
+  <div class="row">
+    <input type="text" id="newName" placeholder="例: 読書、ランニング、英語学習" maxlength="30">
+    <input type="color" id="newColor" value="#2f7d6d" aria-label="色">
+    <button class="p" id="addAct">追加</button>
+  </div>
+</section>
+<section class="card">
+  <h2>登録済みのアクティビティ(名前・色を変えて「更新」)</h2>
+  <div id="acts"></div>
+</section>
+</div>
+
+<div id="screenLog">
+<section class="card">
+  <h2>時間を記録</h2>
+  <div class="row">
+    <select id="logAct"></select>
+    <input type="date" id="logDate">
+    <input type="number" id="logMin" min="1" max="1440" placeholder="分">
+    <span class="hint">分</span>
+    <button class="p" id="addLog">記録</button>
+  </div>
+  <div class="hint" id="msg" style="margin-top:8px"></div>
+</section>
+
+<section class="card">
+  <div class="tabs">
+    <button id="tabCal" class="on">カレンダー</button>
+    <button id="tabList">一覧</button>
+  </div>
+  <div id="viewCal">
+    <div class="nav"><button id="prev">‹</button><span id="ym"></span><button id="next">›</button></div>
+    <div class="grid" id="dows"></div>
+    <div class="grid" id="cal" style="margin-top:4px"></div>
+    <div class="date" id="dayTitle"></div>
+    <div id="dayList"></div>
+    <div class="date">今月の合計</div>
+    <div id="stats"></div>
+  </div>
+  <div id="viewList" hidden>
+    <div class="row" style="margin-bottom:6px">
+      <select id="filter"></select>
+    </div>
+    <div id="list"></div>
+  </div>
+</section>
+</div>
+</main>
+
+<script>
+const K = 'habit-tracker-v1';
+const COLORS = ['#2f7d6d', '#d9731f', '#4f6fd8', '#c2415d', '#8a63d2', '#b59a1d', '#2d9cb8'];
+let S = { acts: [], logs: [] };
+try { const r = localStorage.getItem(K); if (r) S = JSON.parse(r); } catch (e) {}
+function save() { try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} }
+
+const $ = s => document.querySelector(s);
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const pad = n => String(n).padStart(2, '0');
+const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const fmt = m => m >= 60 ? Math.floor(m / 60) + '時間' + (m % 60 ? m % 60 + '分' : '') : m + '分';
+const actOf = id => S.acts.find(a => a.id === id) || { name: '(削除済み)', color: '#9aa1a9' };
+
+const today = new Date();
+let cur = { y: today.getFullYear(), m: today.getMonth() };
+let selDate = ymd(today);
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function dot(color) { const d = el('span', 'dot'); d.style.background = color; return d; }
+
+function renderActs() {
+  const box = $('#acts'); box.innerHTML = '';
+  if (!S.acts.length) box.appendChild(el('div', 'hint', 'まだアクティビティがありません。上の欄から追加してください。'));
+  S.acts.forEach(a => {
+    const r = el('div', 'arow');
+    const col = el('input'); col.type = 'color'; col.value = a.color;
+    const nm = el('input'); nm.type = 'text'; nm.value = a.name; nm.maxLength = 30;
+    const cnt = S.logs.filter(l => l.act === a.id).length;
+    const sv = el('button', 'p', '更新');
+    sv.onclick = () => {
+      const v = nm.value.trim();
+      if (!v) { nm.value = a.name; return; }
+      a.name = v; a.color = col.value; save(); renderAll();
+    };
+    const x = el('button', 'd', '削除');
+    x.onclick = () => {
+      if (cnt && !x.classList.contains('arm')) { x.classList.add('arm'); x.textContent = '本当に削除(記録' + cnt + '件は残ります)'; return; }
+      S.acts = S.acts.filter(z => z.id !== a.id); save(); renderAll();
+    };
+    r.append(col, nm, sv, x); box.appendChild(r);
+  });
+  const sel = $('#logAct'), prev = sel.value; sel.innerHTML = '';
+  if (!S.acts.length) { const o = el('option', null, '(未登録)'); o.value = ''; sel.appendChild(o); }
+  S.acts.forEach(a => { const o = el('option', null, a.name); o.value = a.id; sel.appendChild(o); });
+  if (prev) sel.value = prev;
+  const f = $('#filter'), pf = f.value; f.innerHTML = '';
+  const all = el('option', null, 'すべてのアクティビティ'); all.value = ''; f.appendChild(all);
+  S.acts.forEach(a => { const o = el('option', null, a.name); o.value = a.id; f.appendChild(o); });
+  f.value = pf || '';
+}
+
+function dayItems(box, logs) {
+  box.innerHTML = '';
+  if (!logs.length) { box.appendChild(el('div', 'hint', '記録はありません')); return; }
+  logs.forEach(l => {
+    const a = actOf(l.act), it = el('div', 'item');
+    it.appendChild(dot(a.color));
+    it.appendChild(el('span', 'n', a.name));
+    it.appendChild(el('span', 't', fmt(l.min)));
+    const x = el('button', null, '削除');
+    x.onclick = () => { S.logs = S.logs.filter(z => z.id !== l.id); save(); renderAll(); };
+    it.appendChild(x); box.appendChild(it);
+  });
+}
+
+function renderCal() {
+  $('#ym').textContent = cur.y + '年' + (cur.m + 1) + '月';
+  const dows = $('#dows'); dows.innerHTML = '';
+  ['日', '月', '火', '水', '木', '金', '土'].forEach(d => dows.appendChild(el('div', 'dow', d)));
+  const g = $('#cal'); g.innerHTML = '';
+  const first = new Date(cur.y, cur.m, 1).getDay();
+  const n = new Date(cur.y, cur.m + 1, 0).getDate();
+  for (let i = 0; i < first; i++) g.appendChild(el('div', 'cell empty'));
+  for (let d = 1; d <= n; d++) {
+    const key = cur.y + '-' + pad(cur.m + 1) + '-' + pad(d);
+    const logs = S.logs.filter(l => l.date === key);
+    const c = el('button', 'cell' + (key === ymd(today) ? ' today' : '') + (key === selDate ? ' sel' : ''));
+    c.appendChild(el('b', null, String(d)));
+    if (logs.length) {
+      const dots = el('div', 'dots');
+      [...new Set(logs.map(l => l.act))].forEach(id => dots.appendChild(dot(actOf(id).color)));
+      c.appendChild(dots);
+      c.appendChild(el('span', 'm', fmt(logs.reduce((s, l) => s + l.min, 0))));
+    }
+    c.onclick = () => { selDate = key; $('#logDate').value = key; renderCal(); renderDay(); };
+    g.appendChild(c);
+  }
+}
+
+function renderDay() {
+  const [y, m, d] = selDate.split('-');
+  $('#dayTitle').textContent = Number(m) + '月' + Number(d) + '日の記録';
+  dayItems($('#dayList'), S.logs.filter(l => l.date === selDate));
+}
+
+function renderStats() {
+  const box = $('#stats'); box.innerHTML = '';
+  const pre = cur.y + '-' + pad(cur.m + 1) + '-';
+  const logs = S.logs.filter(l => l.date.startsWith(pre));
+  if (!logs.length) { box.appendChild(el('div', 'hint', 'この月の記録はありません')); return; }
+  const by = {};
+  logs.forEach(l => { by[l.act] = by[l.act] || { min: 0, days: new Set() }; by[l.act].min += l.min; by[l.act].days.add(l.date); });
+  Object.keys(by).forEach(id => {
+    const a = actOf(id), r = el('div', 'stat'), left = el('span');
+    left.appendChild(dot(a.color)); left.appendChild(document.createTextNode(' ' + a.name));
+    r.appendChild(left);
+    r.appendChild(el('span', null, fmt(by[id].min) + '(' + by[id].days.size + '日)'));
+    box.appendChild(r);
+  });
+}
+
+function renderList() {
+  const box = $('#list'); box.innerHTML = '';
+  const f = $('#filter').value;
+  const logs = S.logs.filter(l => !f || l.act === f).sort((a, b) => b.date.localeCompare(a.date));
+  if (!logs.length) { box.appendChild(el('div', 'hint', '記録がまだありません')); return; }
+  const dates = [...new Set(logs.map(l => l.date))];
+  dates.forEach(dt => {
+    const day = logs.filter(l => l.date === dt);
+    box.appendChild(el('div', 'date', dt.replace(/-/g, '/') + '(合計 ' + fmt(day.reduce((s, l) => s + l.min, 0)) + ')'));
+    const w = el('div'); dayItems(w, day); box.appendChild(w);
+  });
+}
+
+function renderAll() { renderActs(); renderCal(); renderDay(); renderStats(); renderList(); }
+
+$('#addAct').onclick = () => {
+  const name = $('#newName').value.trim();
+  if (!name) return;
+  S.acts.push({ id: uid(), name, color: $('#newColor').value });
+  $('#newName').value = ''; $('#newColor').value = COLORS[S.acts.length % COLORS.length]; save(); renderAll();
+};
+$('#newName').addEventListener('keydown', e => { if (e.key === 'Enter') $('#addAct').click(); });
+
+$('#addLog').onclick = () => {
+  const act = $('#logAct').value, date = $('#logDate').value, min = parseInt($('#logMin').value, 10);
+  const msg = $('#msg');
+  if (!act) { msg.textContent = '先に「アクティビティ管理」でアクティビティを追加してください。'; return; }
+  if (!date || !(min > 0)) { msg.textContent = '日付と時間(分)を入力してください。'; return; }
+  S.logs.push({ id: uid(), act, date, min });
+  save();
+  $('#logMin').value = '';
+  msg.textContent = actOf(act).name + ' を ' + fmt(min) + ' 記録しました。';
+  selDate = date;
+  const [y, m] = date.split('-'); cur = { y: Number(y), m: Number(m) - 1 };
+  renderAll();
+};
+
+$('#prev').onclick = () => { cur.m--; if (cur.m < 0) { cur.m = 11; cur.y--; } renderCal(); renderStats(); };
+$('#next').onclick = () => { cur.m++; if (cur.m > 11) { cur.m = 0; cur.y++; } renderCal(); renderStats(); };
+$('#filter').onchange = renderList;
+function tab(cal) {
+  $('#viewCal').hidden = !cal; $('#viewList').hidden = cal;
+  $('#tabCal').classList.toggle('on', cal); $('#tabList').classList.toggle('on', !cal);
+}
+$('#tabCal').onclick = () => tab(true);
+$('#tabList').onclick = () => tab(false);
+
+function screen(log) {
+  $('#screenLog').hidden = !log; $('#screenAct').hidden = log;
+  $('#navLog').classList.toggle('on', log); $('#navAct').classList.toggle('on', !log);
+}
+$('#navLog').onclick = () => screen(true);
+$('#navAct').onclick = () => screen(false);
+
+$('#logDate').value = selDate;
+$('#newColor').value = COLORS[S.acts.length % COLORS.length];
+renderAll();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+</script>
+</body>
+</html>
