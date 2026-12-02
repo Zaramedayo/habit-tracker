@@ -34,14 +34,14 @@ button.p{background:var(--ac);color:var(--actx);border-color:var(--ac);font-weig
 .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .dow{text-align:center;font-size:12px;color:var(--sub)}
-.cell{min-height:52px;border:1px solid var(--bd);border-radius:8px;padding:3px 4px;background:var(--bg);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;overflow:hidden}
+.cell{min-height:46px;border:1px solid var(--bd);border-radius:8px;padding:5px 4px 3px;background:var(--bg);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;overflow:hidden;position:relative}
 .cell.today{border-color:var(--ac)}
 .cell.sel{background:var(--sel);border-color:var(--ac)}
 .cell.done{background:var(--donebg);border-color:var(--ac)}
 .cell.done .m{color:var(--tx)}
 .cell.done.sel{outline:2px solid var(--tx);outline-offset:-2px}
-.cell.done b::after{content:' ✓'}
-.today{display:flex;gap:14px;align-items:center}
+.cell.done b::after{content:'✓';position:absolute;top:3px;right:4px;font-size:11px}
+.tcard{display:flex;gap:14px;align-items:center}
 .ttl{font-weight:700;font-size:16px}
 .ring{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--bd)}
 .ring span{width:58px;height:58px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:700}
@@ -57,10 +57,10 @@ button.p{background:var(--ac);color:var(--actx);border-color:var(--ac);font-weig
 @keyframes fall{to{transform:translate(var(--dx),105vh) rotate(var(--r));opacity:.9}}
 @media (prefers-reduced-motion:reduce){.ring.pop{animation:none}.toast{transition:none}}
 .cell.empty{visibility:hidden}
-.cell b{font-size:12px;font-weight:600}
+.cell b{font-size:12px;font-weight:600;line-height:16px}
 .cell .m{font-size:11px;color:var(--sub)}
-.dots{display:flex;gap:3px;flex-wrap:wrap;justify-content:center}
-.dots .dot{width:8px;height:8px;box-shadow:0 0 0 1.5px var(--card)}
+.dots{display:flex;gap:2px;flex-wrap:nowrap;justify-content:center}
+.dots .dot{width:var(--ds,7px);height:var(--ds,7px);box-shadow:0 0 0 1.5px var(--card)}
 .item{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--bd)}
 .item:first-child{border-top:0}
 .item .n{flex:1}
@@ -101,7 +101,7 @@ button.d.arm{background:#c2415d;color:#fff;border-color:#c2415d}
 
 <div id="screenLog">
 <section class="card" id="todayCard" hidden>
-  <div class="today">
+  <div class="tcard">
     <div class="ring" id="ring"><span id="ringTx"></span></div>
     <div>
       <div class="ttl" id="tTitle"></div>
@@ -236,7 +236,9 @@ function renderCal() {
     c.appendChild(el('b', null, String(d)));
     if (logs.length) {
       const dots = el('div', 'dots');
-      [...new Set(logs.map(l => l.act))].forEach(id => dots.appendChild(dot(actOf(id).color)));
+      const ids = [...new Set(logs.map(l => l.act))];
+      dots.style.setProperty('--ds', (ids.length <= 3 ? 7 : ids.length === 4 ? 5 : ids.length === 5 ? 4 : 3) + 'px');
+      ids.forEach(id => dots.appendChild(dot(actOf(id).color)));
       c.appendChild(dots);
     }
     c.onclick = () => { selDate = key; $('#logDate').value = key; renderCal(); renderDay(); };
