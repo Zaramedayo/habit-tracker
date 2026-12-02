@@ -1,5 +1,5 @@
 // 更新を確実に配信したいときは CACHE のバージョン番号を上げてください
-const CACHE = 'habit-v9';
+const CACHE = 'habit-v10';
 const ASSETS = ['./', 'index.html', 'manifest.json', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {

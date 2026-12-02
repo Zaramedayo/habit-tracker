@@ -175,10 +175,12 @@ function el(tag, cls, text) {
 }
 function dot(color) { const d = el('span', 'dot'); d.style.background = color; return d; }
 
+function byName() { return [...S.acts].sort((a, b) => a.name.localeCompare(b.name, 'ja')); }
+
 function renderActs() {
   const box = $('#acts'); box.innerHTML = '';
   if (!S.acts.length) box.appendChild(el('div', 'hint', 'まだアクティビティがありません。上の欄から追加してください。'));
-  S.acts.forEach(a => {
+  byName().forEach(a => {
     const r = el('div', 'arow');
     const col = el('input'); col.type = 'color'; col.value = a.color;
     const nm = el('input'); nm.type = 'text'; nm.value = a.name; nm.maxLength = 30;
@@ -198,11 +200,11 @@ function renderActs() {
   });
   const sel = $('#logAct'), prev = sel.value; sel.innerHTML = '';
   if (!S.acts.length) { const o = el('option', null, '(未登録)'); o.value = ''; sel.appendChild(o); }
-  S.acts.forEach(a => { const o = el('option', null, a.name); o.value = a.id; sel.appendChild(o); });
+  byName().forEach(a => { const o = el('option', null, a.name); o.value = a.id; sel.appendChild(o); });
   if (prev) sel.value = prev;
   const f = $('#filter'), pf = f.value; f.innerHTML = '';
   const all = el('option', null, 'すべてのアクティビティ'); all.value = ''; f.appendChild(all);
-  S.acts.forEach(a => { const o = el('option', null, a.name); o.value = a.id; f.appendChild(o); });
+  byName().forEach(a => { const o = el('option', null, a.name); o.value = a.id; f.appendChild(o); });
   f.value = pf || '';
 }
 
@@ -236,7 +238,7 @@ function renderCal() {
     c.appendChild(el('b', null, String(d)));
     if (logs.length) {
       const dots = el('div', 'dots');
-      const ids = [...new Set(logs.map(l => l.act))];
+      const ids = [...new Set(logs.map(l => l.act))].sort((x, y) => actOf(x).name.localeCompare(actOf(y).name, 'ja'));
       dots.style.setProperty('--ds', (ids.length <= 3 ? 7 : ids.length === 4 ? 5 : ids.length === 5 ? 4 : 3) + 'px');
       ids.forEach(id => dots.appendChild(dot(actOf(id).color)));
       c.appendChild(dots);
@@ -296,7 +298,7 @@ function renderToday() {
   $('#tTitle').textContent = '今日の達成状況';
   $('#tMsg').textContent = full ? '今日は全部達成!すばらしい!' : n === 0 ? 'さあ、今日の1つ目を記録しましょう。' : 'あと' + (tot - n) + 'つで全部達成!';
   const ch = $('#tChips'); ch.innerHTML = '';
-  S.acts.forEach(a => {
+  byName().forEach(a => {
     const ok = doneAct.includes(a);
     const c = el('span', 'tchip' + (ok ? ' ok' : ''), (ok ? '✓ ' : '○ ') + a.name);
     if (ok) c.style.background = a.color;
